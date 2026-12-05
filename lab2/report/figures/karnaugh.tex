@@ -1,0 +1,272 @@
+\newpage
+\subsubsection{Карты Карно для разрядов следующего состояния}\label{sec:karnaugh-next}
+
+Строки обозначены разрядами $q_2q_3q_4$, столбцы~--- $x_1x_2q_1$.
+Коды расположены в порядке Грея. Фрагменты с одинаковым
+цветом и номером $G_k$ относятся к одной группе, в том числе при
+переходе через край карты. Каждой группе соответствует слагаемое
+в формуле под рисунком.
+
+\begingroup
+\tikzset{
+	karnaugh/.style={x=1.23cm,y=-0.90cm},
+	group/.style={draw=#1,line width=0.72pt,fill=#1!18,fill opacity=0.45,rounded corners=2pt},
+	mark/.style={text=#1,font=\scriptsize,inner sep=0pt},
+	digit/.style={font=\small,inner sep=0pt},
+}
+
+\begin{figure}[H]
+	\centering
+	\captionsetup{labelsep=period}
+	\begin{tikzpicture}[karnaugh]
+		\node at (4,-1.05) {$x_1x_2q_1$};
+		\node[anchor=east] at (-0.23,-0.4) {$q_2q_3q_4$};
+		\foreach \code [count=\pos from 0] in {000,001,011,010,110,111,101,100}{
+			\node at (\pos+0.5,-0.39) {$\code$};
+			\node[anchor=east] at (-0.20,\pos+0.5) {$\code$};
+		}
+		\path[group=blue!75!black] (1.065,0.065) rectangle (2.935,1.935);
+		\path[group=blue!75!black] (5.065,0.065) rectangle (6.935,1.935);
+		\path[group=blue!75!black] (1.065,6.065) rectangle (2.935,7.935);
+		\path[group=blue!75!black] (5.065,6.065) rectangle (6.935,7.935);
+		\path[group=red!75!black] (0.086,2.086) rectangle (0.914,2.914);
+		\path[group=red!75!black] (7.086,2.086) rectangle (7.914,2.914);
+		\path[group=teal!85!black] (2.107,5.107) rectangle (5.893,5.893);
+		\path[group=violet!90!black] (1.128,1.128) rectangle (1.872,2.872);
+		\path[group=violet!90!black] (1.128,5.128) rectangle (1.872,6.872);
+		\draw[step=1,gray!60] (0,0) grid (8,8);
+		\draw (0,0) rectangle (8,8);
+		\foreach \cell [count=\cellindex from 0] in {
+			0,1,1,0,X,X,1,0,
+			0,1,1,0,X,X,1,0,
+			1,1,0,0,X,X,0,1,
+			0,0,0,0,X,X,0,0,
+			0,X,X,0,X,X,X,0,
+			0,X,X,1,X,X,X,0,
+			0,X,X,0,X,X,X,0,
+			0,X,X,0,X,X,X,0%
+		}{
+			\node[digit] at ({mod(\cellindex,8)+0.5},{int(\cellindex/8)+0.52})
+				{$\mathrm{\cell}$};
+		}
+		\node[mark=blue!75!black] at (1.230,0.220) {$G_1$};
+		\node[mark=blue!75!black] at (5.230,0.220) {$G_1$};
+		\node[mark=blue!75!black] at (1.230,6.220) {$G_1$};
+		\node[mark=blue!75!black] at (5.230,6.220) {$G_1$};
+		\node[mark=red!75!black] at (0.230,2.220) {$G_2$};
+		\node[mark=red!75!black] at (7.230,2.220) {$G_2$};
+		\node[mark=teal!85!black] at (2.230,5.220) {$G_3$};
+		\node[mark=violet!90!black] at (1.248,1.223) {$G_4$};
+		\node[mark=violet!90!black] at (1.248,5.223) {$G_4$};
+	\end{tikzpicture}
+	\caption{Карта Карно для $Q_1$}\label{fig:karnaugh-q1}
+\end{figure}
+
+\begin{align*}
+	Q_1 &= \underbrace{q_1\bar{q_3}}_{G_1} \lor \underbrace{\bar{x_2}\bar{q_1}\bar{q_2}q_3q_4}_{G_2} \lor \underbrace{x_2q_2q_3q_4}_{G_3} \lor \underbrace{\bar{x_1}\bar{x_2}q_1q_4}_{G_4}
+\end{align*}
+
+\newpage
+\begin{figure}[H]
+	\centering
+	\captionsetup{labelsep=period}
+	\begin{tikzpicture}[karnaugh]
+		\node at (4,-1.05) {$x_1x_2q_1$};
+		\node[anchor=east] at (-0.23,-0.4) {$q_2q_3q_4$};
+		\foreach \code [count=\pos from 0] in {000,001,011,010,110,111,101,100}{
+			\node at (\pos+0.5,-0.39) {$\code$};
+			\node[anchor=east] at (-0.20,\pos+0.5) {$\code$};
+		}
+		\path[group=blue!75!black] (2.065,4.065) rectangle (5.935,4.935);
+		\path[group=blue!75!black] (2.065,7.065) rectangle (5.935,7.935);
+		\path[group=red!75!black] (2.086,6.086) rectangle (5.914,7.914);
+		\path[group=teal!85!black] (3.107,0.107) rectangle (4.893,0.893);
+		\path[group=teal!85!black] (3.107,7.107) rectangle (4.893,7.893);
+		\path[group=violet!90!black] (2.128,2.128) rectangle (2.872,2.872);
+		\path[group=violet!90!black] (5.128,2.128) rectangle (5.872,2.872);
+		\path[group=violet!90!black] (2.128,5.128) rectangle (2.872,5.872);
+		\path[group=violet!90!black] (5.128,5.128) rectangle (5.872,5.872);
+		\path[group=orange!80!black] (0.149,4.149) rectangle (1.851,7.851);
+		\path[group=magenta!75!black] (4.170,0.170) rectangle (4.830,0.830);
+		\path[group=magenta!75!black] (7.170,0.170) rectangle (7.830,0.830);
+		\path[group=green!55!black] (5.191,2.191) rectangle (6.809,2.809);
+		\path[group=green!55!black] (5.191,5.191) rectangle (6.809,5.809);
+		\draw[step=1,gray!60] (0,0) grid (8,8);
+		\draw (0,0) rectangle (8,8);
+		\foreach \cell [count=\cellindex from 0] in {
+			0,0,0,1,X,X,0,1,
+			0,0,0,0,X,X,0,0,
+			0,0,1,0,X,X,1,0,
+			0,0,0,0,X,X,0,0,
+			1,X,X,1,X,X,X,0,
+			1,X,X,0,X,X,X,0,
+			1,X,X,1,X,X,X,0,
+			1,X,X,1,X,X,X,0%
+		}{
+			\node[digit] at ({mod(\cellindex,8)+0.5},{int(\cellindex/8)+0.52})
+				{$\mathrm{\cell}$};
+		}
+		\node[mark=blue!75!black] at (2.230,4.220) {$G_1$};
+		\node[mark=blue!75!black] at (2.230,7.220) {$G_1$};
+		\node[mark=red!75!black] at (2.230,6.220) {$G_2$};
+		\node[mark=teal!85!black] at (3.230,0.220) {$G_3$};
+		\node[mark=teal!85!black] at (3.230,7.220) {$G_3$};
+		\node[mark=violet!90!black] at (2.248,2.223) {$G_4$};
+		\node[mark=violet!90!black] at (5.248,2.223) {$G_4$};
+		\node[mark=violet!90!black] at (2.248,5.223) {$G_4$};
+		\node[mark=violet!90!black] at (5.248,5.223) {$G_4$};
+		\node[mark=orange!80!black] at (0.269,4.244) {$G_5$};
+		\node[mark=magenta!75!black] at (4.290,0.265) {$G_6$};
+		\node[mark=magenta!75!black] at (7.290,0.265) {$G_6$};
+		\node[mark=green!55!black] at (5.730,2.286) {$G_7$};
+		\node[mark=green!55!black] at (5.730,5.286) {$G_7$};
+	\end{tikzpicture}
+	\caption{Карта Карно для $Q_2$}\label{fig:karnaugh-q2}
+\end{figure}
+
+\begin{align*}
+	Q_2 &= \underbrace{x_2q_2\bar{q_4}}_{G_1} \lor \underbrace{x_2q_2\bar{q_3}}_{G_2} \lor \underbrace{x_2\bar{q_1}\bar{q_3}\bar{q_4}}_{G_3} \lor \underbrace{x_2q_1q_3q_4}_{G_4} \\
+	&\quad {} \lor \underbrace{\bar{x_1}\bar{x_2}q_2}_{G_5} \lor \underbrace{x_1\bar{q_1}\bar{q_2}\bar{q_3}\bar{q_4}}_{G_6} \lor \underbrace{x_1q_1q_3q_4}_{G_7}
+\end{align*}
+
+\newpage
+\begin{figure}[H]
+	\centering
+	\captionsetup{labelsep=period}
+	\begin{tikzpicture}[karnaugh]
+		\node at (4,-1.05) {$x_1x_2q_1$};
+		\node[anchor=east] at (-0.23,-0.4) {$q_2q_3q_4$};
+		\foreach \code [count=\pos from 0] in {000,001,011,010,110,111,101,100}{
+			\node at (\pos+0.5,-0.39) {$\code$};
+			\node[anchor=east] at (-0.20,\pos+0.5) {$\code$};
+		}
+		\path[group=blue!75!black] (0.065,2.065) rectangle (0.935,3.935);
+		\path[group=blue!75!black] (3.065,2.065) rectangle (4.935,3.935);
+		\path[group=blue!75!black] (7.065,2.065) rectangle (7.935,3.935);
+		\path[group=red!75!black] (0.086,1.086) rectangle (0.914,2.914);
+		\path[group=red!75!black] (7.086,1.086) rectangle (7.914,2.914);
+		\path[group=teal!85!black] (2.107,4.107) rectangle (5.893,4.893);
+		\path[group=teal!85!black] (2.107,7.107) rectangle (5.893,7.893);
+		\path[group=violet!90!black] (2.128,6.128) rectangle (5.872,7.872);
+		\path[group=orange!80!black] (2.149,1.149) rectangle (2.851,2.851);
+		\path[group=orange!80!black] (5.149,1.149) rectangle (5.851,2.851);
+		\path[group=orange!80!black] (2.149,5.149) rectangle (2.851,6.851);
+		\path[group=orange!80!black] (5.149,5.149) rectangle (5.851,6.851);
+		\path[group=magenta!75!black] (0.170,2.170) rectangle (1.830,2.830);
+		\path[group=magenta!75!black] (0.170,5.170) rectangle (1.830,5.830);
+		\path[group=green!55!black] (4.191,1.191) rectangle (7.809,2.809);
+		\path[group=brown!85!black] (4.212,0.212) rectangle (4.788,3.788);
+		\path[group=brown!85!black] (7.212,0.212) rectangle (7.788,3.788);
+		\draw[step=1,gray!60] (0,0) grid (8,8);
+		\draw (0,0) rectangle (8,8);
+		\foreach \cell [count=\cellindex from 0] in {
+			0,0,0,0,X,X,0,1,
+			1,0,1,0,X,X,1,1,
+			1,1,1,1,X,X,1,1,
+			1,0,0,1,X,X,0,1,
+			0,X,X,1,X,X,X,0,
+			1,X,X,0,X,X,X,0,
+			0,X,X,1,X,X,X,0,
+			0,X,X,1,X,X,X,0%
+		}{
+			\node[digit] at ({mod(\cellindex,8)+0.5},{int(\cellindex/8)+0.52})
+				{$\mathrm{\cell}$};
+		}
+		\node[mark=blue!75!black] at (0.230,2.220) {$G_1$};
+		\node[mark=blue!75!black] at (3.230,2.220) {$G_1$};
+		\node[mark=blue!75!black] at (7.230,2.220) {$G_1$};
+		\node[mark=red!75!black] at (0.230,1.220) {$G_2$};
+		\node[mark=red!75!black] at (7.230,1.220) {$G_2$};
+		\node[mark=teal!85!black] at (2.230,4.220) {$G_3$};
+		\node[mark=teal!85!black] at (2.230,7.220) {$G_3$};
+		\node[mark=violet!90!black] at (2.248,6.223) {$G_4$};
+		\node[mark=orange!80!black] at (2.269,1.244) {$G_5$};
+		\node[mark=orange!80!black] at (5.269,1.244) {$G_5$};
+		\node[mark=orange!80!black] at (2.269,5.244) {$G_5$};
+		\node[mark=orange!80!black] at (5.269,5.244) {$G_5$};
+		\node[mark=magenta!75!black] at (0.730,2.265) {$G_6$};
+		\node[mark=magenta!75!black] at (0.290,5.265) {$G_6$};
+		\node[mark=green!55!black] at (4.311,1.286) {$G_7$};
+		\node[mark=brown!85!black] at (4.332,0.307) {$G_8$};
+		\node[mark=brown!85!black] at (7.332,0.307) {$G_8$};
+	\end{tikzpicture}
+	\caption{Карта Карно для $Q_3$}\label{fig:karnaugh-q3}
+\end{figure}
+
+\begin{align*}
+	Q_3 &= \underbrace{\bar{q_1}\bar{q_2}q_3}_{G_1} \lor \underbrace{\bar{x_2}\bar{q_1}\bar{q_2}q_4}_{G_2} \lor \underbrace{x_2q_2\bar{q_4}}_{G_3} \lor \underbrace{x_2q_2\bar{q_3}}_{G_4} \\
+	&\quad {} \lor \underbrace{x_2q_1q_4}_{G_5} \lor \underbrace{\bar{x_1}\bar{x_2}q_3q_4}_{G_6} \lor \underbrace{x_1\bar{q_2}q_4}_{G_7} \lor \underbrace{x_1\bar{q_1}\bar{q_2}}_{G_8}
+\end{align*}
+
+\newpage
+\begin{figure}[H]
+	\centering
+	\captionsetup{labelsep=period}
+	\begin{tikzpicture}[karnaugh]
+		\node at (4,-1.05) {$x_1x_2q_1$};
+		\node[anchor=east] at (-0.23,-0.4) {$q_2q_3q_4$};
+		\foreach \code [count=\pos from 0] in {000,001,011,010,110,111,101,100}{
+			\node at (\pos+0.5,-0.39) {$\code$};
+			\node[anchor=east] at (-0.20,\pos+0.5) {$\code$};
+		}
+		\path[group=blue!75!black] (1.065,1.065) rectangle (2.935,2.935);
+		\path[group=blue!75!black] (5.065,1.065) rectangle (6.935,2.935);
+		\path[group=blue!75!black] (1.065,5.065) rectangle (2.935,6.935);
+		\path[group=blue!75!black] (5.065,5.065) rectangle (6.935,6.935);
+		\path[group=red!75!black] (0.086,0.086) rectangle (0.914,0.914);
+		\path[group=red!75!black] (7.086,0.086) rectangle (7.914,0.914);
+		\path[group=red!75!black] (0.086,3.086) rectangle (0.914,3.914);
+		\path[group=red!75!black] (7.086,3.086) rectangle (7.914,3.914);
+		\path[group=teal!85!black] (2.107,1.107) rectangle (5.893,2.893);
+		\path[group=violet!90!black] (2.128,0.128) rectangle (2.872,1.872);
+		\path[group=violet!90!black] (5.128,0.128) rectangle (5.872,1.872);
+		\path[group=violet!90!black] (2.128,6.128) rectangle (2.872,7.872);
+		\path[group=violet!90!black] (5.128,6.128) rectangle (5.872,7.872);
+		\path[group=orange!80!black] (0.149,4.149) rectangle (1.851,4.851);
+		\path[group=orange!80!black] (0.149,7.149) rectangle (1.851,7.851);
+		\path[group=magenta!75!black] (0.170,4.170) rectangle (1.830,5.830);
+		\path[group=green!55!black] (5.191,0.191) rectangle (6.809,1.809);
+		\path[group=green!55!black] (5.191,6.191) rectangle (6.809,7.809);
+		\draw[step=1,gray!60] (0,0) grid (8,8);
+		\draw (0,0) rectangle (8,8);
+		\foreach \cell [count=\cellindex from 0] in {
+			1,0,1,0,X,X,1,1,
+			0,1,1,1,X,X,1,0,
+			0,1,1,1,X,X,1,0,
+			1,0,0,0,X,X,0,1,
+			1,X,X,0,X,X,X,0,
+			1,X,X,0,X,X,X,0,
+			0,X,X,0,X,X,X,0,
+			1,X,X,0,X,X,X,0%
+		}{
+			\node[digit] at ({mod(\cellindex,8)+0.5},{int(\cellindex/8)+0.52})
+				{$\mathrm{\cell}$};
+		}
+		\node[mark=blue!75!black] at (1.230,1.220) {$G_1$};
+		\node[mark=blue!75!black] at (5.230,1.220) {$G_1$};
+		\node[mark=blue!75!black] at (1.230,5.220) {$G_1$};
+		\node[mark=blue!75!black] at (5.230,5.220) {$G_1$};
+		\node[mark=red!75!black] at (0.230,0.220) {$G_2$};
+		\node[mark=red!75!black] at (7.230,0.220) {$G_2$};
+		\node[mark=red!75!black] at (0.230,3.220) {$G_2$};
+		\node[mark=red!75!black] at (7.230,3.220) {$G_2$};
+		\node[mark=teal!85!black] at (2.230,1.220) {$G_3$};
+		\node[mark=violet!90!black] at (2.248,0.223) {$G_4$};
+		\node[mark=violet!90!black] at (5.248,0.223) {$G_4$};
+		\node[mark=violet!90!black] at (2.248,6.223) {$G_4$};
+		\node[mark=violet!90!black] at (5.248,6.223) {$G_4$};
+		\node[mark=orange!80!black] at (0.269,4.244) {$G_5$};
+		\node[mark=orange!80!black] at (0.269,7.244) {$G_5$};
+		\node[mark=magenta!75!black] at (0.730,4.265) {$G_6$};
+		\node[mark=green!55!black] at (5.730,0.286) {$G_7$};
+		\node[mark=green!55!black] at (5.730,6.286) {$G_7$};
+	\end{tikzpicture}
+	\caption{Карта Карно для $Q_4$}\label{fig:karnaugh-q4}
+\end{figure}
+
+\begin{align*}
+	Q_4 &= \underbrace{q_1q_4}_{G_1} \lor \underbrace{\bar{x_2}\bar{q_1}\bar{q_2}\bar{q_4}}_{G_2} \lor \underbrace{x_2\bar{q_2}q_4}_{G_3} \lor \underbrace{x_2q_1\bar{q_3}}_{G_4} \\
+	&\quad {} \lor \underbrace{\bar{x_1}\bar{x_2}q_2\bar{q_4}}_{G_5} \lor \underbrace{\bar{x_1}\bar{x_2}q_2q_3}_{G_6} \lor \underbrace{x_1q_1\bar{q_3}}_{G_7}
+\end{align*}
+
+\endgroup
