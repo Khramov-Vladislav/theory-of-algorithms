@@ -1,82 +1,137 @@
 \begin{figure}[H]
 	\centering
+	\captionsetup{labelsep=period}
+	{\setstretch{1}
 	\begin{tikzpicture}[
-		block/.style={draw,align=center,font=\small,minimum height=11mm,inner sep=3pt},
-		wire/.style={-{Stealth[length=2mm]}},
+		block/.style={draw,align=center,font=\footnotesize,minimum height=10mm,inner sep=3pt},
+		field/.style={block,minimum height=7mm,minimum width=17mm},
+		wire/.style={-{Stealth[length=1.6mm]}},
 		bus/.style={wire,semithick},
-		signal/.style={font=\footnotesize,inner sep=2pt,fill=white},
+		signal/.style={font=\footnotesize,inner sep=1.1pt,fill=white},
+		tap/.style={circle,fill,inner sep=1.15pt},
 	]
-		\node[block,minimum width=2.4cm] (keys) at (1.9,0)
-			{Кнопки $a,b,c$};
-		\node[block,minimum width=4cm] (clock) at (12.5,0)
-			{Генератор и делитель};
-
-		\node[block,minimum width=3.4cm] (encoder) at (1.9,-2.05)
-			{Преобразователь\\входных событий};
-		\node[block,minimum width=3.7cm] (controller) at (7.05,-2.05)
-			{Устройство\\управления};
-		\node[block,minimum width=3.6cm] (timer) at (13.3,-2.05)
-			{Таймер\\сигнализации};
-
-		\node[block,minimum width=3.35cm] (time) at (1.9,-5.65)
-			{Блок текущего\\времени};
-		\node[block,minimum width=3.65cm] (stopwatch) at (6.85,-5.65)
-			{Секундомер\\с триггером $L_9$};
-		\node[block,minimum width=4.25cm] (alarm) at (12.65,-5.65)
-			{Будильник\\с триггером $L_{10}$};
-
-		\node[block,minimum width=5.1cm] (display) at (5.45,-8.55)
-			{Мультиплексор и\\индикаторный преобразователь};
-		\node[block,minimum width=4cm] (sound) at (12.65,-8.55)
-			{Звуковой блок};
-		\node[block,minimum width=3.05cm] (indicator) at (5.45,-10.35)
-			{Индикатор};
-		\node[block,minimum width=3.05cm] (speaker) at (12.65,-10.35)
+		% Индикация и звук
+		\draw[dashed] (0.50,0.28) rectangle (11.43,-1.47);
+		\node[signal] at (5.96,0.28) {Индикаторы};
+		\node[field] (alarm-indicator) at (1.72,-0.52) {А};
+		\node[field] (hour-field) at (4.38,-0.52) {ЧЧ};
+		\node[field] (minute-field) at (7.12,-0.52) {ММ};
+		\node[field] (second-field) at (9.86,-0.52) {СС};
+		\node[block,minimum width=31mm] (speaker) at (14.20,-0.52)
 			{Излучатель звука};
 
-		\draw[wire] (keys) -- (encoder);
-		\draw[bus] (encoder) -- node[signal,above] {$x,s$} (controller);
-		\draw[wire] (clock.west) -- node[signal,above] {$f_{\mathrm{clk}}$}
-			(7.05,0) -- (controller.north);
-		\draw[wire] (7.05,-0.77) -- (3.27,-0.77) -- (3.27,-1.5);
-		\fill (7.05,-0.77) circle (1.3pt);
-		\draw[wire] (13.3,-0.55) -- node[signal,right] {$f_{\mathrm{clk}}$} (timer.north);
-		\draw[wire] (timer.east) -- (15.65,-2.05) -- (15.65,1.03) --
-			node[signal,above] {$\rho$} (-0.34,1.03) -- (-0.34,-1.86) --
-			(0.2,-1.86);
-		\draw[wire] (time.west) -- (-0.34,-5.65) --
-			node[signal,left] {$\tau$} (-0.34,-2.24) -- (0.2,-2.24);
-		\draw[wire] (controller.east) -- node[signal,above] {$L_8$} (timer.west);
-		\draw[wire] (9.6,-2.05) -- (9.6,-7.65) --
-			node[signal,above] {$L_8$} (11.3,-7.65) -- (11.3,-8);
-		\fill (9.6,-2.05) circle (1.3pt);
+		\node[block,minimum width=101mm] (indicator-converter) at (6.12,-2.36)
+			{Индикаторный преобразователь};
+		\node[block,minimum width=33mm] (sound) at (14.20,-2.36)
+			{Звуковой блок};
+		\node[block,minimum width=53mm] (mux) at (6.12,-4.13)
+			{Мультиплексор};
 
-		\draw[bus] (5.6,-2.6) -- (5.6,-2.98) --
-			node[signal,above,pos=0.31] {$i_1,i_2,i_3,L_1$} (2.7,-2.98) -- (2.7,-5.1);
-		\draw[bus] (7.35,-2.6) -- node[signal,right,pos=0.53] {$i_4,i_5,i_6$}
-			(7.35,-5.1);
-		\draw[bus] (8.55,-2.6) -- (8.55,-3.15) --
-			node[signal,above,pos=0.75] {$i_7,\ldots,i_{10}$} (12.65,-3.15) -- (12.65,-5.1);
-		\draw[bus] (6.25,-2.6) -- (6.25,-3.62) -- (4.19,-3.62) --
-			node[signal,left,pos=0.27] {$L_2,\ldots,L_7$} (4.19,-8);
+		% Блоки обработки и хранения времени
+		\node[block,minimum width=37mm,minimum height=17mm] (time) at (1.89,-7.10)
+			{Текущее время\\Счётчики ЧЧ:ММ:СС\\Модули $24$, $60$, $60$};
+		\node[block,minimum width=37mm,minimum height=17mm] (stopwatch) at (6.33,-7.10)
+			{Секундомер\\Счётчики ММ, СС\\Триггер хода};
+		\node[block,minimum width=40mm,minimum height=17mm] (alarm) at (10.86,-7.10)
+			{Будильник\\Уставка ЧЧ, ММ и мелодия\\Разрешение и сравнение};
 
-		\draw[wire] (clock.east) -- (15.26,0) -- (15.26,-4.24) --
-			node[signal,above,pos=0.14] {$1$ Гц} (1.12,-4.24) -- (1.12,-5.1);
-		\draw[wire] (6.12,-4.24) -- (6.12,-5.1);
-		\fill (6.12,-4.24) circle (1.3pt);
+		% Синхронизация, сигнализация и управление
+		\node[block,minimum width=36mm] (generator) at (2.02,-11.20)
+			{Генератор и делитель};
+		\node[block,minimum width=32mm,minimum height=17mm] (quarter) at (14.27,-10.65)
+			{Сигнализация\\Таймер на $1$~с\\Окончание $\tau_1$};
+		\node[block,minimum width=36mm,minimum height=13mm] (encoder) at (2.02,-13.68)
+			{Преобразователь\\входных воздействий};
+		\node[block,minimum width=22mm] (keys) at (1.66,-15.31) {Кнопки $a$, $b$, $c$};
 
-		\draw[bus] (1.9,-6.2) -- (1.9,-7.22) --
-			node[signal,above] {$T$} (3.48,-7.22) -- (3.48,-8);
-		\draw[bus] (6.2,-6.2) -- node[signal,right,pos=0.76] {$B$} (6.2,-8);
-		\draw[bus] (11.1,-6.2) -- (11.1,-7.06) --
-			node[signal,above] {$A$} (7.55,-7.06) -- (7.55,-8);
-		\draw[bus] (3.05,-6.2) -- (3.05,-6.58) --
-			node[signal,below,pos=0.22] {$T,p_{\mathrm M}$} (13.55,-6.58) -- (13.55,-6.2);
-		\draw[bus] (14.1,-6.2) -- node[signal,right] {$p_{\mathrm A},n$} (14.1,-8);
+		\draw[dashed] (4.46,-10.52) rectangle (12.07,-15.58);
+		\node[signal] at (8.26,-10.52) {Устройство управления};
+		\node[block,minimum width=13mm] (transformer) at (6.00,-13.68) {$F$};
+		\node[block,minimum width=13mm] (state) at (8.20,-13.68) {ЭП};
+		\node[block,minimum width=14mm] (level) at (10.46,-13.68) {$F_L$};
+		\node[block,minimum width=14mm] (pulse) at (10.46,-11.79) {$F_i$};
 
-		\draw[wire] (display) -- (indicator);
-		\draw[wire] (sound) -- (speaker);
+		% Шины индикации и сигналы запуска звука
+		\draw[bus] (time.north) -- (1.89,-5.62) --
+			node[signal,above] {$T$} (4.03,-5.62) -- (4.03,-4.63);
+		\draw[bus] (stopwatch.north) -- node[signal,right] {$B$} (6.33,-4.63);
+		\draw[bus] ([xshift=-0.06cm]alarm.north) -- (10.80,-5.62) --
+			node[signal,above] {$A$} (8.16,-5.62) -- (8.16,-4.63);
+		\draw[bus] (mux.north) -- (indicator-converter.south);
+		\foreach \fieldnode/\portx in {alarm-indicator/1.72,hour-field/4.38,minute-field/7.12,second-field/9.86}{
+			\draw[bus] (\portx,-1.86) -- (\fieldnode.south);
+		}
+
+		\draw[bus] ([xshift=0.94cm]alarm.north) -- (11.80,-4.13) --
+			node[signal,above] {$p_{\mathrm{A}},n$} (14.20,-4.13) -- (sound.south);
+		\draw[wire] (sound.north) -- (speaker.south);
+		\draw[bus] (time.south) -- (1.89,-9.00) --
+			node[signal,above,pos=0.76] {$T,p_{\mathrm{m}}$} (9.61,-9.00) --
+			(9.61,-7.95);
+
+		% Секундные импульсы и отдельные сигналы четвертьчасовой сигнализации
+		\draw[wire] ([xshift=-0.88cm]generator.north) -- (1.14,-8.58) --
+			node[signal,above,pos=0.28] {$p_{\mathrm{s}}$} (14.70,-8.58) --
+			(14.70,-9.80);
+		\draw[wire] (1.14,-8.58) -- (1.14,-7.95);
+		\draw[wire] (5.18,-8.58) -- (5.18,-7.95);
+		\node[tap] at (1.14,-8.58) {};
+		\node[tap] at (5.18,-8.58) {};
+		\draw[wire] (time.west) -- (-0.08,-7.10) -- (-0.08,-9.57) --
+			node[signal,above,pos=0.11] {$\tau_{15}$} (13.77,-9.57) --
+			(13.77,-9.80);
+		\draw[wire] (quarter.east) -- (16.15,-10.65) --
+			node[signal,left,pos=0.44] {$u_{15}$} (16.15,-2.36) -- (sound.east);
+		\draw[wire] ([yshift=-0.48cm]quarter.east) -- (16.15,-11.13) --
+			(16.15,-15.88) -- node[signal,below,pos=0.74] {$b_{15}$} (3.28,-15.88) --
+			(3.28,-14.33);
+
+		% Вход, память состояния и формирование управляющих воздействий
+		\draw[wire] (keys.north) -- (1.66,-14.33);
+		\draw[wire] ([xshift=-0.88cm]generator.south) --
+			node[signal,left,pos=0.32] {$f_{\mathrm{clk}}$} (1.14,-13.03);
+		\draw[wire] (1.14,-12.07) -- (4.13,-12.07) -- (4.13,-15.09) --
+			(8.60,-15.09) -- (8.60,-14.18);
+		\node[tap] at (1.14,-12.07) {};
+		\draw[bus] ([yshift=0.20cm]encoder.east) --
+			node[signal,above] {$x$} (4.92,-13.48) |- (transformer.west);
+		\draw[wire] ([yshift=-0.22cm]encoder.east) --
+			node[signal,below,pos=0.62] {$s$} (4.87,-13.90) --
+			(4.87,-14.68) -- (7.85,-14.68) -- (7.85,-14.18);
+		\draw[wire] (7.85,-14.68) -- (11.53,-14.68) --
+			(11.53,-11.99) -- ([yshift=-0.20cm]pulse.east);
+		\node[tap] at (7.85,-14.68) {};
+		\draw[bus] (transformer.east) -- node[signal,above] {$Q$} (state.west);
+		\draw[bus] (state.east) -- node[signal,above] {$q$} (level.west);
+		\draw[bus] (9.21,-13.68) -- (9.21,-14.36) -- (5.66,-14.36) -- (5.66,-14.18);
+		\node[tap] at (9.21,-13.68) {};
+		\draw[bus] (transformer.north) |- node[signal,above,pos=0.75] {$y$} (pulse.west);
+
+		% Ответвления шин импульсных и потенциальных сигналов
+		\draw[semithick] (pulse.north) -- (10.46,-10.10);
+		\draw[semithick] (3.19,-10.10) -- (11.61,-10.10);
+		\node[tap] at (10.46,-10.10) {};
+		\node[tap] at (7.12,-10.10) {};
+		\draw[bus] (3.19,-10.10) -- node[signal,left,pos=0.85] {$i_1,i_2,i_3$}
+			(3.19,-7.95);
+		\draw[bus] (7.12,-10.10) -- node[signal,right,pos=0.85] {$i_4,i_5,i_6$}
+			(7.12,-7.95);
+		\draw[bus] (11.61,-10.10) -- node[signal,right,pos=0.85] {$i_7,\ldots,i_{10}$}
+			(11.61,-7.95);
+
+		\draw[bus] ([xshift=-0.34cm]level.north) -- (10.12,-12.61) --
+			node[signal,above] {$L_1,\ldots,L_7$} (4.19,-12.61) -- (4.19,-5.04) --
+			node[signal,right,pos=1] {$L_2,L_3$} (4.48,-5.04) -- (4.48,-4.63);
+		\draw[wire] (4.19,-7.10) -- (time.east);
+		\node[signal,above,font=\scriptsize,inner sep=0.3pt] at (3.99,-7.10) {$L_1$};
+		\draw[bus] (4.19,-5.04) -- (0.82,-5.04) --
+			node[signal,right,pos=0.63] {$L_4,\ldots,L_7$} (0.82,-2.36) --
+			(indicator-converter.west);
+		\node[tap] at (4.19,-7.10) {};
+		\node[tap] at (4.19,-5.04) {};
+		\draw[wire] (level.east) -- (12.28,-13.68) -- (12.28,-10.94) --
+			node[signal,above] {$L_8$} ([yshift=-0.29cm]quarter.west);
 	\end{tikzpicture}
-	\caption{Общая структурная схема электронных часов}
-	\label{fig:clock-structure}
+	}
+	\caption{Общая структурная схема электронных часов}\label{fig:clock-structure}
 \end{figure}
