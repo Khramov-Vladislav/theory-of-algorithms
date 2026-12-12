@@ -23,7 +23,7 @@ $A = (S, \Sigma, Y, s_0, \delta, \lambda)$, где
 
 Граф управляющего конечного автомата представлен на рисунке~\ref{fig:finite-state-automaton}.
 
-% Пакет geometry меняет область вёрстки. Размер листа PDF задаётся отдельно.
+% Размер листа PDF задаётся отдельно от области вёрстки geometry.
 \newgeometry{layoutsize={420mm,297mm},left=30mm,right=15mm,top=20mm,bottom=20mm}
 \setlength{\pdfpagewidth}{420mm}
 \setlength{\pdfpageheight}{297mm}
@@ -31,7 +31,7 @@ $A = (S, \Sigma, Y, s_0, \delta, \lambda)$, где
 \vspace*{\fill}
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=\linewidth]{../finiteStateAutomaton/finiteStateAutomaton.png}
+	\includegraphics[width=\linewidth,trim={160bp 190bp 160bp 189bp},clip]{../finiteStateAutomaton/clock-state-graph.pdf}
 	\caption{Граф управляющего конечного автомата электронных часов}\label{fig:finite-state-automaton}
 \end{figure}
 \vspace*{\fill}

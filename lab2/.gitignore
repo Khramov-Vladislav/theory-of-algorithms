@@ -46,16 +46,14 @@ build/
 # draw.io
 # Temporary and backup files
 *.bkp
-*.drawio.bkp
 *.drawio.dtmp
-*.drawio~ 
-*.drawio.bak
 
 # Logisim Evolution
 # Temporary and backup files
 *.circ.bak
 *.circ~
 *.circ.tmp
+*.circ.autosave
 
 # IDEs and editors
 .idea/
@@ -71,4 +69,6 @@ build/
 *.bak
 *.backup
 
-examples/
+# Local reference material and unused screenshot exports
+/examples/
+/report/figures/drafts/

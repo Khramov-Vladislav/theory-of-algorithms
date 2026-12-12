@@ -1,0 +1,418 @@
+\clearpage
+\section{Схемотехническая реализация}\label{sec:implementation}
+
+\subsection{Проектирование функциональных блоков}
+
+\begingroup
+\setlength{\intextsep}{8pt}
+% Координаты viewport заданы от нижнего левого угла исходного экспорта (72 dpi).
+\newcommand{\schemefragment}[3][1]{%
+	\includegraphics[width=#1\linewidth,viewport={#3},clip]{figures/#2.png}%
+}
+\newcommand{\implementationfigure}[3]{%
+	\begin{figure}[H]
+		\centering
+		#1
+		\caption{#2}\label{#3}
+	\end{figure}%
+}
+
+\subsubsection{Интерфейс и индикация}\label{sec:clock-interface}
+
+Электронные часы реализованы в Logisim-evolution~5.0.0~\cite{logisim-evolution}. На верхнем уровне
+схемы \texttt{main} расположены кнопки $a$, $b$ и $c$, кнопка общего сброса
+\texttt{RESET}, генератор \texttt{CLK}, индикаторы и звуковой излучатель.
+Шесть разрядов образуют три двухзначных поля. Отдельный индикатор показывает
+номер выбранной мелодии. Четыре светодиода отображают ход часов, ход
+секундомера, включение будильника и активность четвертьчасового сигнала.
+Пробник $q$ показывает четырёхразрядный код режима автомата.
+
+\implementationfigure{\includegraphics[width=\linewidth]{figures/clock-interface-running.png}}
+	{Интерфейс электронных часов при отображении текущего времени}
+	{fig:implementation-main}
+
+На рисунке~\ref{fig:implementation-main} часы показывают $00{:}00{:}23$,
+а состояние $q=0000$ соответствует режиму $S_0$. Сигналы частоты
+\texttt{FREQ} и разрешения звука \texttt{SOUND} поступают на излучатель
+с выхода ядра часов.
+
+\clearpage
+Мультиплексоры \texttt{Display} выбирают данные для трёх полей
+(рисунок~\ref{fig:implementation-display}). Линии $L_1$--$L_3$ разрешают
+вывод текущего времени, $L_4$ выбирает показания секундомера, $L_5$~---
+уставку будильника. В состояниях $S_8$ и $S_9$ отображается корректируемое
+поле. Номер мелодии равен коду \texttt{Melody} плюс единица.
+
+\implementationfigure{%
+	\schemefragment[0.63]{display-circuit}{549 1459 1480 1826}\par\medskip
+	\schemefragment[0.73]{display-circuit}{1490 1624 2335 1828}\par\medskip
+	\schemefragment[0.83]{display-circuit}{562 1209 1596 1343}\par\medskip
+	\schemefragment[0.83]{display-circuit}{1634 1209 2656 1343}\par\medskip
+	\schemefragment[0.42]{display-circuit}{594 948 1065 1070}%
+}
+	{Дешифратор и сигналы для вывода уставки и номера мелодии}
+	{fig:implementation-display}
+
+\implementationfigure{%
+	\schemefragment[0.98]{display-circuit}{564 620 2150 819}\par\medskip
+	\schemefragment[1]{display-circuit}{562 303 2221 486}\par\medskip
+	\schemefragment[0.82]{display-circuit}{556 0 1857 177}%
+}
+	{Формирование левого, среднего и правого полей индикации}
+	{fig:implementation-display-fields}
+
+В подцепи \texttt{TwoDigits} шестибитное число $N$ адресует ПЗУ $64\times 8$
+(рисунок~\ref{fig:implementation-two-digits}). На выходе четыре старших
+бита задают десятки, четыре младших~--- единицы. При $N=63$ буфер переводит
+выход \texttt{SEG} в высокоимпедансное состояние и гасит поле.
+
+\implementationfigure{%
+	\schemefragment[0.67]{two-digit-converter}{521 457 1113 568}\par\medskip
+	\schemefragment[0.89]{two-digit-converter}{521 0 1399 307}%
+}
+	{Преобразование числа в две цифры и гашение поля}
+	{fig:implementation-two-digits}
+
+\clearpage
+\subsubsection{Соединение функциональных блоков}\label{sec:clock-core}
+
+В подцепи \texttt{ClockCore} объединены узлы ввода, управления, счёта,
+индикации и звука. Тоннели с одинаковыми именами соединяют сигналы
+между фрагментами схемы. Узел \texttt{Input} передаёт код кнопки и импульс
+нажатия в \texttt{Control} (рисунок~\ref{fig:implementation-core}).
+
+\implementationfigure{%
+	\raisebox{-\height}{\schemefragment[0.55]{clock-core-circuit}{0 729 746 1470}}\hspace{0.02\linewidth}%
+	\raisebox{-\height}{\schemefragment[0.42]{clock-core-circuit}{840 793 1414 1470}}\par\medskip
+	\raisebox{-\height}{\schemefragment[0.37]{clock-core-circuit}{243 134 749 523}}\hspace{0.08\linewidth}%
+	\raisebox{-\height}{\schemefragment[0.33]{clock-core-circuit}{2731 562 3186 1470}}%
+}
+	{Входы, управление, контроль показаний и выходы ядра часов}
+	{fig:implementation-core}
+
+\clearpage
+Команды \texttt{Control} поступают в блоки текущего времени, секундомера
+и будильника. Блок \texttt{Display} получает их показания, а \texttt{Signal}
+управляет звуком и возвращает сигнал блокировки на вход \texttt{Input}
+(рисунок~\ref{fig:implementation-core-blocks}).
+
+\implementationfigure{%
+	\raisebox{-\height}{\begin{minipage}{0.47\linewidth}
+		\centering
+		\schemefragment[0.91]{clock-core-circuit}{1417 539 2009 1470}\par\medskip
+		\schemefragment{clock-core-circuit}{1358 0 2009 497}%
+	\end{minipage}}\hspace{0.03\linewidth}%
+	\raisebox{-\height}{\schemefragment[0.48]{clock-core-circuit}{2027 283 2661 1470}}%
+}
+	{Счётчики, уставки, индикация и сигнализация в ядре часов}
+	{fig:implementation-core-blocks}
+
+\clearpage
+\subsubsection{Блок текущего времени}\label{sec:clock-time-implementation}
+
+Частоте моделирования $64$~такта в секунду соответствует $32$~периода
+\texttt{CLK} в секунду. Пятиразрядный счётчик \texttt{Div32} выдаёт
+сигнал переноса \texttt{SEC} раз в $32$ положительных фронта.
+
+\implementationfigure{\includegraphics[width=0.91\linewidth]{figures/tick-divider-circuit.png}}
+	{Формирование секундного сигнала делителем \texttt{Tick\_Divider}}
+	{fig:implementation-divider}
+
+В \texttt{ClockTime} секунды и минуты считаются по модулю $60$, часы~---
+по модулю $24$. Сигнал \texttt{RUN} разрешает ход часов. Команды коррекции
+сбрасывают секунды, увеличивают минуты или часы и имеют приоритет над
+автоматическим счётом. Перенос из секунд увеличивает минуты и поступает
+на регистр \texttt{MINUTE} (рисунок~\ref{fig:implementation-time}).
+
+\implementationfigure{%
+	\schemefragment[1]{timekeeping-circuit}{512 1159 2038 1452}\par\medskip
+	\schemefragment[0.98]{timekeeping-circuit}{514 738 2007 1036}%
+}
+	{Разрешение счёта секунд и перенос в счётчик минут}
+	{fig:implementation-time}
+
+\clearpage
+Перенос из счётчика минут увеличивает часы. Регистр \texttt{MINUTE}
+задерживает перенос из секунд на один период \texttt{CLK}, чтобы будильник
+получил обновлённое время. Сигнал \texttt{QUARTER} формируется при переносе
+из секунд, если минуты равны $14$, $29$, $44$ или $59$
+(рисунок~\ref{fig:implementation-time-quarter}).
+
+\implementationfigure{%
+	\schemefragment[0.85]{timekeeping-circuit}{526 317 1762 611}\par\medskip
+	\schemefragment[0.53]{timekeeping-circuit}{539 58 1132 188}\par\medskip
+	\schemefragment[0.53]{timekeeping-circuit}{1175 58 1767 188}\par\medskip
+	\schemefragment[0.69]{timekeeping-circuit}{1784 0 2524 226}%
+}
+	{Перенос в счётчик часов и формирование сигнала четверти часа}
+	{fig:implementation-time-quarter}
+
+\clearpage
+\subsubsection{Управление и функциональные преобразователи}\label{sec:clock-control-implementation}
+
+Блок \texttt{Input} (рисунок~\ref{fig:implementation-input}) хранит
+предыдущее значение каждой кнопки в одноразрядном регистре. Например,
+фронт $a$ определяется выражением
+$e_a=a\land\overline{a_{\mathrm{prev}}}$. Аналогично формируются $e_b$ и $e_c$.
+
+\implementationfigure{%
+	\schemefragment[0.96]{button-input-circuit}{509 1220 1370 1465}\par\medskip
+	\schemefragment[0.94]{button-input-circuit}{499 879 1331 1107}\par\medskip
+	\schemefragment[0.94]{button-input-circuit}{499 549 1331 767}%
+}
+	{Детекторы фронтов кнопок $a$, $b$ и $c$}
+	{fig:implementation-input}
+
+При одновременных фронтах действует приоритет $a$, затем $b$, затем $c$.
+Двухразрядный код $X$ формируется по таблице~\ref{tab:inputs}. Импульс
+обработки нажатия задаётся выражением
+$s=(e_a\lor e_b\lor e_c)\land\overline{\mathrm{BLOCK}}$
+(рисунок~\ref{fig:implementation-input-code}).
+
+\implementationfigure{%
+	\schemefragment[1]{button-input-circuit}{499 274 1742 423}\par\medskip
+	\schemefragment[0.79]{button-input-circuit}{504 0 1389 141}%
+}
+	{Кодирование кнопок с учётом приоритета и формирование импульса $s$}
+	{fig:implementation-input-code}
+
+В блоке \texttt{Control} четырёхразрядный регистр хранит текущее состояние
+$q$. Преобразователь $F$ формирует по $X$ и $q$ следующее состояние $Q$ и
+код действия $Y$. По фронту \texttt{CLK} регистр загружает $Q$, если
+$s=1$. Сигнал \texttt{RST} устанавливает начальное состояние $S_0$.
+Формирователь $F_i$ получает $X$, $q$ и $s$ и выдаёт импульсы
+$i_1$--$i_8$. Микрокоманда $i_8$ переключает регистр \texttt{paused}.
+Инверсия его выхода даёт сигнал разрешения хода часов \texttt{RUN}
+(рисунок~\ref{fig:implementation-control}).
+
+\implementationfigure{%
+	\schemefragment[0.94]{clock-control-circuit}{461 1097 1497 1530}\par\medskip
+	\schemefragment[0.94]{clock-control-circuit}{457 720 1509 968}%
+}
+	{Преобразователи $F$ и $F_i$, регистр состояния и регистр останова часов}
+	{fig:implementation-control}
+
+\clearpage
+Микрокоманды $i_1$--$i_3$, $i_6$ и $i_7$ непосредственно передаются
+исполнительным блокам. При $i_4=1$ код $Y$ различает запуск, останов и сброс
+секундомера ($z_4$, $z_5$, $z_6$). При $i_5=1$ он различает коррекцию минут
+и часов будильника ($z_8$, $z_9$). Эти цепи показаны на
+рисунке~\ref{fig:implementation-control-output}.
+
+\implementationfigure{%
+	\schemefragment[0.86]{clock-control-circuit}{470 510 1578 591}\par\medskip
+	\schemefragment[0.83]{clock-control-circuit}{490 260 1592 393}\par\medskip
+	\schemefragment[0.46]{clock-control-circuit}{1610 260 2116 393}\par\medskip
+	\schemefragment[0.86]{clock-control-circuit}{486 0 1560 129}%
+}
+	{Прямые команды и декодирование команд секундомера и будильника}
+	{fig:implementation-control-output}
+
+В преобразователе $F$ входные шины $X$ и $q$ разбиваются на отдельные
+разряды. Инверторы формируют отрицания, элементы И реализуют конъюнкции,
+а элементы ИЛИ объединяют их в выходные функции. Разряды $Q_1$--$Q_4$
+собираются в шину следующего состояния. Разряды $y_1$--$y_4$ образуют шину
+кода действия (рисунки~\ref{fig:implementation-f-buses}--\ref{fig:implementation-f-output}).
+
+\implementationfigure{%
+	\schemefragment[0.18]{function-f-transitions-and-outputs}{0 4070 220 4257}\hspace{0.06\linewidth}%
+	\schemefragment[0.49]{function-f-transitions-and-outputs}{463 4023 1036 4257}\par\medskip
+	\schemefragment[0.97]{function-f-transitions-and-outputs}{1040 4112 2568 4231}\par\medskip
+	\schemefragment[0.20]{function-f-transitions-and-outputs}{105 3810 328 3986}\hspace{0.06\linewidth}%
+	\schemefragment[0.53]{function-f-transitions-and-outputs}{463 3701 1065 3913}%
+}
+	{Разбор входных шин, инверсии и сборка выходных кодов}
+	{fig:implementation-f-buses}
+
+\clearpage
+\implementationfigure{%
+	\schemefragment[0.87]{function-f-transitions-and-outputs}{458 3336 1447 3599}\par\medskip
+	\schemefragment[0.60]{function-f-transitions-and-outputs}{1452 3340 2131 3599}%
+}
+	{Формирование разряда $Q_1$}
+	{fig:implementation-f-q1}
+
+\implementationfigure{%
+	\schemefragment[0.88]{function-f-transitions-and-outputs}{463 2983 1490 3234}\par\medskip
+	\schemefragment[0.89]{function-f-transitions-and-outputs}{1498 2988 2538 3234}\par\medskip
+	\schemefragment[0.62]{function-f-transitions-and-outputs}{463 2657 1188 2988}%
+}
+	{Формирование разряда $Q_2$}
+	{fig:implementation-f-q2}
+
+\clearpage
+\implementationfigure{%
+	\schemefragment[0.88]{function-f-transitions-and-outputs}{458 2343 1486 2551}\par\medskip
+	\schemefragment[0.88]{function-f-transitions-and-outputs}{1490 2343 2517 2551}\par\medskip
+	\schemefragment[0.91]{function-f-transitions-and-outputs}{458 1982 1524 2330}%
+}
+	{Формирование разряда $Q_3$}
+	{fig:implementation-f-q3}
+
+\implementationfigure{%
+	\schemefragment[0.69]{function-f-transitions-and-outputs}{458 1672 1405 1872}\par\medskip
+	\schemefragment[0.76]{function-f-transitions-and-outputs}{1413 1672 2462 1872}\par\medskip
+	\schemefragment[0.57]{function-f-transitions-and-outputs}{463 1341 1214 1672}%
+}
+	{Формирование разряда $Q_4$}
+	{fig:implementation-f-q4}
+
+\implementationfigure{%
+	\schemefragment[0.53]{function-f-transitions-and-outputs}{454 1010 1396 1231}\par\medskip
+	\schemefragment[0.76]{function-f-transitions-and-outputs}{454 692 1813 917}\par\medskip
+	\schemefragment[1]{function-f-transitions-and-outputs}{454 335 2199 594}\par\medskip
+	\schemefragment[1]{function-f-transitions-and-outputs}{454 0 2199 238}%
+}
+	{Формирование кода действия $y_1$--$y_4$}
+	{fig:implementation-f-output}
+
+\clearpage
+Блок $F_i$ реализует функции импульсных микрокоманд
+из подраздела~\ref{sec:minimized-functions}. При $s=0$ все его выходы
+равны нулю. Для $i_4$ и $i_8$ (рисунки~\ref{fig:implementation-fi},~\ref{fig:implementation-fi-upper})
+разрешающий сигнал $s$ подаётся после элемента ИЛИ, а для остальных
+выходов входит непосредственно в конъюнкцию.
+
+\implementationfigure{%
+	\schemefragment[0.82]{function-fi-microcommands}{467 1027 1465 1306}\par\medskip
+	\schemefragment[0.98]{function-fi-microcommands}{467 748 1688 905}%
+}
+	{Формирование микрокоманд $i_1$--$i_4$}
+	{fig:implementation-fi}
+
+\implementationfigure{%
+	\schemefragment[0.82]{function-fi-microcommands}{467 350 1467 628}\par\medskip
+	\schemefragment[1]{function-fi-microcommands}{465 0 1705 227}%
+}
+	{Формирование микрокоманд $i_5$--$i_8$}
+	{fig:implementation-fi-upper}
+
+\clearpage
+Дешифратор $F_L$ входит в состав \texttt{Display}. Его выходы $L_1$--$L_6$
+зависят от кода $q$ и действуют в течение всего пребывания автомата
+в соответствующем состоянии (рисунки~\ref{fig:implementation-fl},~\ref{fig:implementation-fl-modes}).
+Линии $L_1$--$L_5$ управляют выбором полей. Выход $L_6$ распознаёт
+состояние $S_{11}$. В реализованной панели номер мелодии выведен на
+отдельный индикатор, который получает \texttt{MELODY\_NO} во всех режимах.
+
+\implementationfigure{%
+	\schemefragment[1]{function-fl-display-signals}{469 1351 1796 1541}\par\medskip
+	\schemefragment[0.76]{function-fl-display-signals}{469 1072 1380 1224}\par\medskip
+	\schemefragment[0.76]{function-fl-display-signals}{469 794 1378 942}%
+}
+	{Выходы $L_1$--$L_3$ для индикации текущего времени}
+	{fig:implementation-fl}
+
+\implementationfigure{%
+	\schemefragment[0.64]{function-fl-display-signals}{479 551 1267 663}\par\medskip
+	\schemefragment[0.69]{function-fl-display-signals}{483 271 1327 419}\par\medskip
+	\schemefragment[0.24]{function-fl-display-signals}{485 0 763 142}%
+}
+	{Выходы $L_4$--$L_6$ для дополнительных режимов}
+	{fig:implementation-fl-modes}
+
+\clearpage
+\subsubsection{Блок секундомера}\label{sec:stopwatch-implementation}
+
+Подцепь \texttt{Stopwatch} (рисунок~\ref{fig:implementation-stopwatch})
+содержит собственный делитель на $32$ и каскад счётчиков секунд, минут и
+часов. Команда \texttt{SW\_ON} устанавливает регистр хода \texttt{SW\_RUN},
+а \texttt{SW\_OFF} снимает разрешение счёта. При останове сохраняются
+показания счётчиков и состояние делителя. Команда \texttt{SW\_CLR}
+обнуляет делитель и счётчики.
+
+Показания $BM$ и $BT$ поступают в \texttt{Display}. Переход к показу
+текущего времени меняет источник данных индикаторов. Состояние
+\texttt{SW\_RUN} сохраняется, поэтому запущенный секундомер продолжает
+отсчёт. Внутренний счётчик $BH$ накапливает переносы из минут.
+
+\implementationfigure{%
+	\schemefragment[0.94]{stopwatch-circuit}{502 827 1769 1056}\par\medskip
+	\schemefragment[1]{stopwatch-circuit}{509 406 1856 701}%
+}
+	{Управление ходом секундомера, делитель и счётчик секунд}
+	{fig:implementation-stopwatch}
+
+\implementationfigure{%
+	\schemefragment[0.91]{stopwatch-circuit}{502 0 1697 279}\par\medskip
+	\schemefragment[0.6]{stopwatch-circuit}{1727 0 2418 279}%
+}
+	{Перенос из секунд в минуты и часы}
+	{fig:implementation-stopwatch-roll}
+
+\clearpage
+\subsubsection{Блок звуковой сигнализации}\label{sec:signal-implementation}
+
+В подцепи \texttt{Signal} четвертьчасовой сигнал запускается при
+$q=0000$ и \texttt{QUARTER}$=1$. Регистр \texttt{BELL} удерживает сигнал
+до следующего импульса \texttt{SEC}. На это время \texttt{BLOCK}
+запрещает обработку кнопок, а мультиплексор подаёт на выход \texttt{FREQ}
+постоянное значение $880$~Гц. Состояние $S_{12}$, введённое в математическом
+описании, представлено отдельным флагом \texttt{BELL} при сохранении
+$q=0000$ (рисунок~\ref{fig:implementation-signal}).
+
+\implementationfigure{%
+	\schemefragment[0.87]{sound-signal-circuit}{557 1765 1580 1889}\par\medskip
+	\schemefragment[0.91]{sound-signal-circuit}{1598 1690 2710 1889}\par\medskip
+	\schemefragment[0.87]{sound-signal-circuit}{563 1406 1590 1561}%
+}
+	{Формирование четвертьчасового сигнала и блокировка нажатий}
+	{fig:implementation-signal}
+
+Импульс \texttt{AL\_START} сохраняет номер мелодии в \texttt{selected}.
+Он также устанавливает флаг \texttt{active} и обнуляет счётчик
+\texttt{stepTick}. Три старших бита счётчика задают номер шага. Вместе с кодом
+мелодии они адресуют ПЗУ $128\times 14$, где записаны частоты нот и нули
+для пауз. Четвертьчасовой сигнал приостанавливает отсчёт. Воспроизведение
+завершается при переполнении счётчика или отключении будильника
+(рисунок~\ref{fig:implementation-signal-timer}).
+
+\implementationfigure{%
+	\schemefragment[0.42]{sound-signal-circuit}{542 996 1009 1290}\par\medskip
+	\schemefragment[1]{sound-signal-circuit}{1043 1120 2669 1288}\par\medskip
+	\schemefragment[0.7]{sound-signal-circuit}{534 761 1494 1006}%
+}
+	{Счётчик шагов, логика окончания и регистры мелодии}
+	{fig:implementation-signal-timer}
+
+Выход \texttt{SOUND} объединяет разрешение воспроизведения ноты и флаг
+\texttt{BELL} (рисунок~\ref{fig:implementation-signal-rom}).
+
+\implementationfigure{%
+	\schemefragment[0.94]{sound-signal-circuit}{542 307 1985 637}\par\medskip
+	\schemefragment[0.96]{sound-signal-circuit}{542 0 2026 173}%
+}
+	{Адресация ПЗУ и формирование сигналов излучателя}
+	{fig:implementation-signal-rom}
+
+\clearpage
+\subsubsection{Блок будильника}\label{sec:alarm-implementation}
+
+Блок \texttt{Alarm} (рисунок~\ref{fig:implementation-alarm}) хранит часы
+$AH$ и минуты $AM$ срабатывания в счётчиках по модулям $24$ и $60$.
+Команды \texttt{AH\_INC} и \texttt{AM\_INC} увеличивают соответствующие
+значения. Команда \texttt{MELODY} циклически переключает счётчик мелодий
+между кодами $0$--$8$. Команда \texttt{AL\_TOGGLE} инвертирует сохранённый
+признак включения \texttt{AL\_ON}.
+
+Два компаратора проверяют равенства $H=AH$ и $M=AM$. Сигнал
+\texttt{AL\_START} формируется при совпадении обоих показаний, включённом
+будильнике и активном импульсе \texttt{MINUTE}. Поэтому совпадение,
+удерживающееся в течение минуты, даёт один импульс запуска. Номер мелодии
+и команда запуска передаются в \texttt{Signal}, а уставка времени
+поступает в \texttt{Display}.
+
+\implementationfigure{%
+	\schemefragment[1]{alarm-circuit}{566 684 1828 970}%
+}
+	{Счётчики уставки часов, минут и номера мелодии}
+	{fig:implementation-alarm}
+
+\implementationfigure{%
+	\schemefragment[0.77]{alarm-circuit}{559 327 1316 547}\par\medskip
+	\schemefragment[1]{alarm-circuit}{559 0 1544 186}%
+}
+	{Регистр включения будильника и формирование импульса запуска}
+	{fig:implementation-alarm-start}
+
+\endgroup
