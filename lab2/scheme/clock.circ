@@ -420,11 +420,6 @@
       <a name="font" val="SansSerif plain 14"/>
       <a name="text" val="Сигнал 15 мин"/>
     </comp>
-    <comp lib="9" loc="(790,625)" name="Text">
-      <a name="color" val="#415b70"/>
-      <a name="font" val="SansSerif plain 14"/>
-      <a name="text" val="Излучатель"/>
-    </comp>
     <comp lib="9" loc="(90,125)" name="Text">
       <a name="color" val="#213b52"/>
       <a name="font" val="SansSerif bold 17"/>
