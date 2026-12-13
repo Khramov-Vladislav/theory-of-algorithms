@@ -7,7 +7,7 @@
 
 \begingroup
 \setstretch{1}
-\textbf{Выходы блока $F$}
+Выходы блока $F$
 \begin{align*}
 	y_1 &= \bar{x_1}\bar{x_2}q_1q_4 \lor \bar{x_1}\bar{x_2}q_1\bar{q_3} \\
 	y_2 &= x_2q_2\bar{q_3} \lor \bar{x_1}q_2\bar{q_4} \lor \bar{x_1}\bar{x_2}q_2q_3 \\
@@ -15,21 +15,19 @@
 	y_4 &= x_2q_2\bar{q_3} \lor x_2\bar{q_1}\bar{q_2}q_4 \lor \bar{x_1}\bar{x_2}q_2q_3q_4 \lor \bar{x_1}\bar{x_2}q_1\bar{q_3}q_4
 \end{align*}
 
-\textbf{Импульсные микрокоманды блока $F_i$}
-
-Множитель $s$ разрешает выдачу микрокоманд при обработке нажатия.
+Импульсные микрокоманды блока $F_i$ при принятом нажатии
 \begin{align*}
-	i_1 &= s x_2\bar{q_1}\bar{q_2}\bar{q_3}q_4 \\
-	i_2 &= s x_2\bar{q_1}\bar{q_2}q_3\bar{q_4} \\
-	i_3 &= s x_2\bar{q_1}\bar{q_2}q_3q_4 \\
-	i_4 &= s\bigl(x_2q_2\bar{q_3} \lor \bar{x_1}q_2\bar{q_4}\bigr) \\
-	i_5 &= s \bar{x_1}\bar{x_2}q_1\bar{q_3} \\
-	i_6 &= s \bar{x_1}\bar{x_2}q_1q_3q_4 \\
-	i_7 &= s \bar{x_1}\bar{x_2}q_2q_3q_4 \\
-	i_8 &= s\bigl(q_1q_3\bar{q_4} \lor \bar{x_2}\bar{q_1}\bar{q_2}q_3q_4\bigr)
+	i_1 &= x_2\bar{q_1}\bar{q_2}\bar{q_3}q_4 \\
+	i_2 &= x_2\bar{q_1}\bar{q_2}q_3\bar{q_4} \\
+	i_3 &= x_2\bar{q_1}\bar{q_2}q_3q_4 \\
+	i_4 &= x_2q_2\bar{q_3} \lor \bar{x_1}q_2\bar{q_4} \\
+	i_5 &= \bar{x_1}\bar{x_2}q_1\bar{q_3} \\
+	i_6 &= \bar{x_1}\bar{x_2}q_1q_3q_4 \\
+	i_7 &= \bar{x_1}\bar{x_2}q_2q_3q_4 \\
+	i_8 &= q_1q_3\bar{q_4} \lor \bar{x_2}\bar{q_1}\bar{q_2}q_3q_4
 \end{align*}
 
-\textbf{Потенциальные микрокоманды блока $F_L$}
+Потенциальные микрокоманды блока $F_L$
 \begin{align*}
 	L_1 &= \bar{q_1}\bar{q_2}\bar{q_3}\bar{q_4} \lor \bar{q_1}\bar{q_2}q_3q_4 \lor q_1q_3\bar{q_4} \\
 	L_2 &= \bar{q_2}q_3\bar{q_4} \lor \bar{q_1}\bar{q_2}\bar{q_4} \\

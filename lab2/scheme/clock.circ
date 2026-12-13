@@ -1220,7 +1220,7 @@
     </comp>
     <comp lib="9" loc="(880,100)" name="Text">
       <a name="color" val="#213b52"/>
-      <a name="text" val="Счётчики и уставки"/>
+      <a name="text" val="Счётчики и установки"/>
     </comp>
     <comp loc="(1120,120)" name="Display"/>
     <comp loc="(1120,450)" name="Signal"/>
@@ -4114,7 +4114,7 @@
     <comp lib="9" loc="(555,610)" name="Text">
       <a name="color" val="#213b52"/>
       <a name="font" val="SansSerif bold 15"/>
-      <a name="text" val="i5–i7 · уставка, мелодия, включение будильника"/>
+      <a name="text" val="i5–i7 · установка, мелодия, включение будильника"/>
     </comp>
     <comp lib="9" loc="(610,470)" name="Text">
       <a name="color" val="#213b52"/>
@@ -4872,7 +4872,7 @@
     <comp lib="9" loc="(520,830)" name="Text">
       <a name="color" val="#213b52"/>
       <a name="font" val="SansSerif bold 15"/>
-      <a name="text" val="L5 · уставка будильника"/>
+      <a name="text" val="L5 · установка будильника"/>
     </comp>
     <comp lib="9" loc="(530,45)" name="Text">
       <a name="color" val="#213b52"/>
@@ -8195,7 +8195,7 @@
     <comp lib="9" loc="(530,45)" name="Text">
       <a name="color" val="#213b52"/>
       <a name="font" val="SansSerif bold 25"/>
-      <a name="text" val="Будильник · уставка и срабатывание"/>
+      <a name="text" val="Будильник · установка и срабатывание"/>
     </comp>
     <comp lib="9" loc="(550,495)" name="Text">
       <a name="color" val="#213b52"/>
@@ -8205,7 +8205,7 @@
     <comp lib="9" loc="(625,105)" name="Text">
       <a name="color" val="#213b52"/>
       <a name="font" val="SansSerif bold 15"/>
-      <a name="text" val="Уставка времени и выбор мелодии"/>
+      <a name="text" val="Установка времени и выбор мелодии"/>
     </comp>
     <wire from="(130,150)" to="(150,150)"/>
     <wire from="(130,180)" to="(150,180)"/>

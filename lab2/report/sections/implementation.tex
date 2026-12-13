@@ -1,5 +1,14 @@
-\clearpage
-\section{Схемотехническая реализация}\label{sec:implementation}
+% Размер первой страницы соответствует альбомному формату структурной схемы.
+\newgeometry{layoutsize={594mm,420mm},left=30mm,right=15mm,top=20mm,bottom=20mm}
+\setlength{\pdfpagewidth}{594mm}
+\setlength{\pdfpageheight}{420mm}
+\section{Особенности реализации}\label{sec:implementation}
+
+\input{sections/structure}
+
+\restoregeometry%
+\setlength{\pdfpagewidth}{\paperwidth}
+\setlength{\pdfpageheight}{\paperheight}
 
 \subsection{Проектирование функциональных блоков}
 
@@ -40,7 +49,7 @@
 Мультиплексоры \texttt{Display} выбирают данные для трёх полей
 (рисунок~\ref{fig:implementation-display}). Линии $L_1$--$L_3$ разрешают
 вывод текущего времени, $L_4$ выбирает показания секундомера, $L_5$~---
-уставку будильника. В состояниях $S_8$ и $S_9$ отображается корректируемое
+установку будильника. В состояниях $S_8$ и $S_9$ отображается корректируемое
 поле. Номер мелодии равен коду \texttt{Melody} плюс единица.
 
 \implementationfigure{%
@@ -50,7 +59,7 @@
 	\schemefragment[0.83]{display-circuit}{1634 1209 2656 1343}\par\medskip
 	\schemefragment[0.42]{display-circuit}{594 948 1065 1070}%
 }
-	{Дешифратор и сигналы для вывода уставки и номера мелодии}
+	{Дешифратор и сигналы для вывода установки и номера мелодии}
 	{fig:implementation-display}
 
 \implementationfigure{%
@@ -104,7 +113,7 @@
 	\end{minipage}}\hspace{0.03\linewidth}%
 	\raisebox{-\height}{\schemefragment[0.48]{clock-core-circuit}{2027 283 2661 1470}}%
 }
-	{Счётчики, уставки, индикация и сигнализация в ядре часов}
+	{Счётчики, установки, индикация и сигнализация в ядре часов}
 	{fig:implementation-core-blocks}
 
 \clearpage
@@ -267,9 +276,9 @@ $i_1$--$i_8$. Микрокоманда $i_8$ переключает регист
 	{fig:implementation-f-output}
 
 \clearpage
-Блок $F_i$ реализует функции импульсных микрокоманд
-из подраздела~\ref{sec:minimized-functions}. При $s=0$ все его выходы
-равны нулю. Для $i_4$ и $i_8$ (рисунки~\ref{fig:implementation-fi},~\ref{fig:implementation-fi-upper})
+Блок $F_i$ реализует выражения из подраздела~\ref{sec:minimized-functions}
+и выдаёт микрокоманды при $s=1$. При $s=0$ все его выходы равны нулю.
+Для $i_4$ и $i_8$ (рисунки~\ref{fig:implementation-fi},~\ref{fig:implementation-fi-upper})
 разрешающий сигнал $s$ подаётся после элемента ИЛИ, а для остальных
 выходов входит непосредственно в конъюнкцию.
 
@@ -399,13 +408,13 @@ $AH$ и минуты $AM$ срабатывания в счётчиках по м
 \texttt{AL\_START} формируется при совпадении обоих показаний, включённом
 будильнике и активном импульсе \texttt{MINUTE}. Поэтому совпадение,
 удерживающееся в течение минуты, даёт один импульс запуска. Номер мелодии
-и команда запуска передаются в \texttt{Signal}, а уставка времени
+и команда запуска передаются в \texttt{Signal}, а установка времени
 поступает в \texttt{Display}.
 
 \implementationfigure{%
 	\schemefragment[1]{alarm-circuit}{566 684 1828 970}%
 }
-	{Счётчики уставки часов, минут и номера мелодии}
+	{Счётчики установки часов, минут и номера мелодии}
 	{fig:implementation-alarm}
 
 \implementationfigure{%
@@ -416,3 +425,48 @@ $AH$ и минуты $AM$ срабатывания в счётчиках по м
 	{fig:implementation-alarm-start}
 
 \endgroup
+
+\clearpage
+\subsection{Оценка площади микросхемы}\label{sec:clock-area}
+
+\begin{table}[H]
+	\centering
+	\caption{Статистика компонентов главной схемы \texttt{main} в Logisim-evolution}
+	\label{tab:implementation-components}
+	\includegraphics[width=\linewidth,trim={59bp 115.5bp 58bp 68.5bp},clip]{figures/clock-component-statistics.png}
+\end{table}
+
+\clearpage
+В таблице~\ref{tab:analysis-area} приведён пересчёт для элементов.
+
+\begin{table}[H]
+	\centering
+	\caption{Пересчёт элементов схемы в транзисторы}
+	\label{tab:analysis-area}
+	\small\setstretch{1.18}
+	\begin{tabular}{cc}
+		ЭЛЕМЕНТ & КОЛИЧЕСТВО ТРАНЗИСТОРОВ \\
+		\hline
+		Инвертор & $31\cdot4=124$ \\
+		И & $203\cdot4=812$ \\
+		ИЛИ & $53\cdot6=318$ \\
+		И / ИЛИ & $0$ \\
+		исключающее И & $0$ \\
+		исключающее ИЛИ & $2\cdot10=20$ \\
+		D - триггер & $17\cdot20=340$ \\
+		Счетчик & $67\cdot16=1072$ \\
+		\shortstack{Индикаторный\\преобразователь} & $3\cdot400=1200$ \\
+	\end{tabular}
+\end{table}
+
+На элементы из таблицы приходится $3886$ транзисторов.
+Для остальных узлов учтены $904$ транзистора в мультиплексорах,
+$1044$ в компараторах равенства, $78$ в схеме проверки ненулевой
+частоты, $204$ в сумматоре и $3340$ в ПЗУ мелодий. Всего получено
+$9456$ транзисторов.
+
+При плотности $1000$ транзисторов на мм$^2$ получаем
+
+\[
+	A=\frac{9456}{1000}\,\text{мм}^2\approx9{,}46\,\text{мм}^2.
+\]
