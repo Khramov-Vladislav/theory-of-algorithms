@@ -43,7 +43,6 @@
 сигнализации. Пробник $q$ отображает четырёхразрядный код состояния.
 На рисунке~\ref{fig:implementation-main} в режиме $S_0$ ($q=0000$) часы показывают $00{:}00{:}23$.
 
-\clearpage
 Мультиплексоры \texttt{Display} выбирают данные для трёх полей
 (рисунок~\ref{fig:implementation-display}). Линии $L_1$--$L_3$ разрешают
 вывод текущего времени, $L_4$ выбирает показания секундомера, $L_5$~---
@@ -80,7 +79,6 @@
 	{Преобразование числа в две цифры и гашение поля}
 	{fig:implementation-two-digits}
 
-\clearpage
 \subsubsection{Соединение функциональных блоков}\label{sec:clock-core}
 
 В подцепи \texttt{ClockCore} объединены узлы ввода, управления, счёта,
@@ -90,14 +88,19 @@
 
 \implementationfigure{%
 	\raisebox{-\height}{\schemefragment[0.55]{clock-core-circuit}{0 729 746 1470}}\hspace{0.02\linewidth}%
-	\raisebox{-\height}{\schemefragment[0.42]{clock-core-circuit}{840 793 1414 1470}}\par\medskip
-	\raisebox{-\height}{\schemefragment[0.37]{clock-core-circuit}{243 134 749 523}}\hspace{0.08\linewidth}%
-	\raisebox{-\height}{\schemefragment[0.33]{clock-core-circuit}{2731 562 3186 1470}}%
+	\raisebox{-\height}{\schemefragment[0.42]{clock-core-circuit}{840 793 1414 1470}}%
 }
-	{Входы, управление, контроль показаний и выходы ядра часов}
+	{Входы и управление ядра часов}
 	{fig:implementation-core}
 
-\clearpage
+\begin{figure}[H]
+	\ContinuedFloat
+	\centering
+	\raisebox{-\height}{\schemefragment[0.37]{clock-core-circuit}{243 134 749 523}}\hspace{0.08\linewidth}%
+	\raisebox{-\height}{\schemefragment[0.33]{clock-core-circuit}{2731 562 3186 1470}}%
+	\caption[]{Контроль показаний и выходы ядра часов (продолжение)}
+\end{figure}
+
 Команды \texttt{Control} поступают в блоки текущего времени, секундомера
 и будильника. Блок \texttt{Display} получает их показания, а \texttt{Signal}
 управляет звуком и возвращает сигнал блокировки на вход \texttt{Input}
@@ -114,7 +117,6 @@
 	{Счётчики, установки, индикация и сигнализация в ядре часов}
 	{fig:implementation-core-blocks}
 
-\clearpage
 \subsubsection{Тактовый генератор}\label{sec:clock-generator}
 
 Генератор \texttt{CLK} в Logisim-evolution удерживает каждый логический
@@ -137,7 +139,6 @@
 	{Формирование секундного сигнала делителем \texttt{Tick\_Divider}}
 	{fig:implementation-divider}
 
-\clearpage
 \subsubsection{Блок текущего времени}\label{sec:clock-time-implementation}
 
 В \texttt{ClockTime} секунды и минуты считаются по модулю $60$, часы~---
@@ -153,7 +154,6 @@
 	{Разрешение счёта секунд и перенос в счётчик минут}
 	{fig:implementation-time}
 
-\clearpage
 Перенос из счётчика минут увеличивает часы. Регистр \texttt{MINUTE}
 задерживает перенос из секунд на один период \texttt{CLK}, чтобы будильник
 получил обновлённое время. Сигнал \texttt{QUARTER} формируется при переносе
@@ -169,7 +169,6 @@
 	{Перенос в счётчик часов и формирование сигнала 15-минутной отметки}
 	{fig:implementation-time-quarter}
 
-\clearpage
 \subsubsection{Управление и функциональные преобразователи}\label{sec:clock-control-implementation}
 
 Блок \texttt{Input} (рисунок~\ref{fig:implementation-input}) хранит
@@ -212,7 +211,6 @@ $i_1$--$i_8$. Микрокоманда $i_8$ переключает регист
 	{Преобразователи $F$ и $F_i$, регистр состояния и регистр останова часов}
 	{fig:implementation-control}
 
-\clearpage
 Микрокоманды $i_1$--$i_3$, $i_6$ и $i_7$ непосредственно передаются
 исполнительным блокам. При $i_4=1$ код $Y$ различает запуск, останов и сброс
 секундомера ($z_4$, $z_5$, $z_6$). При $i_5=1$ он различает коррекцию минут
@@ -244,7 +242,6 @@ $i_1$--$i_8$. Микрокоманда $i_8$ переключает регист
 	{Разбор входных шин, инверсии и сборка выходных кодов}
 	{fig:implementation-f-buses}
 
-\clearpage
 \implementationfigure{%
 	\schemefragment[0.87]{function-f-transitions-and-outputs}{458 3336 1447 3599}\par\medskip
 	\schemefragment[0.60]{function-f-transitions-and-outputs}{1452 3340 2131 3599}%
@@ -260,7 +257,6 @@ $i_1$--$i_8$. Микрокоманда $i_8$ переключает регист
 	{Формирование разряда $Q_2$}
 	{fig:implementation-f-q2}
 
-\clearpage
 \implementationfigure{%
 	\schemefragment[0.88]{function-f-transitions-and-outputs}{458 2343 1486 2551}\par\medskip
 	\schemefragment[0.88]{function-f-transitions-and-outputs}{1490 2343 2517 2551}\par\medskip
@@ -286,7 +282,6 @@ $i_1$--$i_8$. Микрокоманда $i_8$ переключает регист
 	{Формирование кода действия $y_1$--$y_4$}
 	{fig:implementation-f-output}
 
-\clearpage
 Блок $F_i$ реализует выражения из подраздела~\ref{sec:minimized-functions}
 и выдаёт микрокоманды при $s=1$. При $s=0$ все его выходы равны нулю.
 Для $i_4$ и $i_8$ (рисунки~\ref{fig:implementation-fi},~\ref{fig:implementation-fi-upper})
@@ -307,7 +302,6 @@ $i_1$--$i_8$. Микрокоманда $i_8$ переключает регист
 	{Формирование микрокоманд $i_5$--$i_8$}
 	{fig:implementation-fi-upper}
 
-\clearpage
 Дешифратор $F_L$ входит в состав \texttt{Display}. Его выходы $L_1$--$L_6$
 зависят от кода $q$ и действуют в течение всего пребывания автомата
 в соответствующем состоянии (рисунки~\ref{fig:implementation-fl},~\ref{fig:implementation-fl-modes}).
@@ -331,7 +325,6 @@ $i_1$--$i_8$. Микрокоманда $i_8$ переключает регист
 	{Выходы $L_4$--$L_6$ для дополнительных режимов}
 	{fig:implementation-fl-modes}
 
-\clearpage
 \subsubsection{Блок секундомера}\label{sec:stopwatch-implementation}
 
 Подцепь \texttt{Stopwatch} (рисунок~\ref{fig:implementation-stopwatch})
@@ -360,7 +353,6 @@ $i_1$--$i_8$. Микрокоманда $i_8$ переключает регист
 	{Перенос из секунд в минуты и часы}
 	{fig:implementation-stopwatch-roll}
 
-\clearpage
 \subsubsection{Блок звуковой сигнализации}\label{sec:signal-implementation}
 
 В подцепи \texttt{Signal} микрокоманде $i_9$ соответствует импульс
@@ -405,7 +397,6 @@ $i_1$--$i_8$. Микрокоманда $i_8$ переключает регист
 	{Адресация ПЗУ и формирование сигналов для устройства воспроизведения звука}
 	{fig:implementation-signal-rom}
 
-\clearpage
 \subsubsection{Блок будильника}\label{sec:alarm-implementation}
 
 Блок \texttt{Alarm} (рисунок~\ref{fig:implementation-alarm}) хранит часы
@@ -435,7 +426,6 @@ $AH$ и минуты $AM$ срабатывания в счётчиках по м
 	{Регистр включения будильника и формирование импульса запуска}
 	{fig:implementation-alarm-start}
 
-\clearpage
 \subsubsection{Двоичные счётчики}\label{sec:clock-counters}
 
 Счётчик хранит накопленное число в двоичном коде. При разрешённом счёте
@@ -483,7 +473,6 @@ $D=\mathrm{paused}\oplus i_8$. При $i_8=1$ очередной фронт \tex
 
 \endgroup
 
-\clearpage
 \subsection{Оценка площади микросхемы}\label{sec:clock-area}
 
 \begin{table}[H]
@@ -493,7 +482,6 @@ $D=\mathrm{paused}\oplus i_8$. При $i_8=1$ очередной фронт \tex
 	\includegraphics[width=\linewidth,trim={59bp 115.5bp 58bp 68.5bp},clip]{figures/clock-component-statistics.png}
 \end{table}
 
-\clearpage
 В таблице~\ref{tab:analysis-area} приведён пересчёт элементов схемы в транзисторах. Многовходовые И и ИЛИ приведены к двухвходовым
 элементам. Регистры и счётчики учтены по суммарной разрядности ($17$ и $67$
 бит). Каждый преобразователь \texttt{TwoDigits} учтён целиком.
